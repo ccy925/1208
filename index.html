@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>為歡「幾何」｜正三角形五連方塊數學闖關</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    /* Header / Hero */
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #0ea5e9 100%);
+      color: #fff;
+      padding: 3.5rem 1.5rem 4.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .badge-row {
+      display: inline-flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+    .badge {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    header h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      margin-bottom: 0.6rem;
+      letter-spacing: 0.05em;
+    }
+    header p.subtitle {
+      font-size: 1.1rem;
+      opacity: 0.92;
+      max-width: 640px;
+      margin: 0 auto 1.2rem;
+    }
+    .hosts-tag {
+      font-size: 0.95rem;
+      background: rgba(15, 23, 42, 0.25);
+      display: inline-block;
+      padding: 0.4rem 1.2rem;
+      border-radius: 8px;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1040px;
+      margin: -2.5rem auto 4rem;
+      padding: 0 1.25rem;
+      display: grid;
+      gap: 1.75rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.75rem 2rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .section-title span.icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 1.1rem;
+    }
+
+    /* Info Grid */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .info-box {
+      background: #f1f5f9;
+      padding: 0.9rem 1.1rem;
+      border-radius: 10px;
+    }
+    .info-box .label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .info-box .value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 0.2rem;
+    }
+    .rule-box {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.25rem;
+      border-radius: 0 10px 10px 0;
+      font-size: 1rem;
+    }
+
+    /* Interactive Dialogue Simulator */
+    .dialogue-controls {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .btn-tab {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-tab:hover { background: #f8fafc; }
+    .btn-tab.active[data-type="pre"] { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-tab.active[data-type="success"] { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-tab.active[data-type="failure"] { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    .dialogue-bubble {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      font-size: 1.08rem;
+      position: relative;
+      min-height: 88px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* SVG Pentiamonds Gallery */
+    .pieces-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 0.9rem;
+      margin-top: 1rem;
+    }
+    .piece-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      text-align: center;
+      background: #fafafa;
+      transition: transform 0.2s;
+    }
+    .piece-card:hover { transform: translateY(-3px); border-color: #cbd5e1; }
+    .piece-card svg { width: 100%; height: 72px; }
+    .piece-name { font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-top: 0.35rem; }
+
+    /* Level Tabs & Matrix */
+    .level-tabs {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .level-btn {
+      flex: 1;
+      padding: 0.75rem;
+      border: 2px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .level-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .tier-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .tier-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      background: #fff;
+    }
+    .tier-badge {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.25rem 0.7rem;
+      border-radius: 6px;
+      margin-bottom: 0.65rem;
+    }
+    .tier-low { background: #dcfce7; color: #166534; }
+    .tier-mid { background: #fef3c7; color: #92400e; }
+    .tier-high { background: #fee2e2; color: #991b1b; }
+
+    /* Collapsible Reflection */
+    details {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      background: #f8fafc;
+    }
+    summary {
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--primary);
+      user-select: none;
+    }
+    details p {
+      margin-top: 0.85rem;
+      color: #334155;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 2rem 1rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge-row">
+      <span class="badge">領域：數學</span>
+      <span class="badge">教具：正三角形五連方塊</span>
+    </div>
+    <h1>為歡「幾何」</h1>
+    <p class="subtitle">結合視覺記憶與空間推理的三階段正三角形五連方塊數學闖關挑戰</p>
+    <div class="hosts-tag">關主：劉恩秀、趙家怡</div>
+  </header>
+
+  <main>
+    <!-- 1. 關卡總覽與規則 -->
+    <section class="card">
+      <h2 class="section-title"><span class="icon">📐</span>關卡資訊與規則</h2>
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="label">關卡領域</div>
+          <div class="value">數學領域</div>
+        </div>
+        <div class="info-box">
+          <div class="label">核心主題</div>
+          <div class="value">五連方塊（正三角形）</div>
+        </div>
+        <div class="info-box">
+          <div class="label">使用教具</div>
+          <div class="value">12 款正三角形積木</div>
+        </div>
+        <div class="info-box">
+          <div class="label">過關條件</div>
+          <div class="value">依提示辨識或拼出對應圖形</div>
+        </div>
+      </div>
+      <div class="rule-box">
+        <strong>闖關規則：</strong>學生需利用記憶力與幾何空間概念，在觀察題目圖卡或提示後，找出或拼出對應的積木組合，依難易度分為<strong>初級、高級、挑戰</strong>三個等級，答對即可通關。
+      </div>
+    </section>
+
+    <!-- 2. 關主情境台詞互動 -->
+    <section class="card">
+      <h2 class="section-title"><span class="icon">💬</span>關主互動台詞模擬</h2>
+      <div class="dialogue-controls">
+        <button class="btn-tab active" data-type="pre" onclick="setDialogue('pre', this)">🚩 闖關前開場</button>
+        <button class="btn-tab" data-type="success" onclick="setDialogue('success', this)">🎉 闖關成功</button>
+        <button class="btn-tab" data-type="failure" onclick="setDialogue('failure', this)">💡 闖關失敗提示</button>
+      </div>
+      <div class="dialogue-bubble" id="dialogueBox">
+        「各位客官看好啦，這次我們攤位迎來了一個艱難的謎底，需要你們優秀的視覺記憶。仔細觀察現場留下的線索圖卡，找出正確的正三角形積木拼塊，把謎底揭開吧！」
+      </div>
+    </section>
+
+    <!-- 3. 12種正三角形五連方塊教具圖鑑 -->
+    <section class="card">
+      <h2 class="section-title"><span class="icon">🧩</span>教具認識：12 種正三角形五連方塊</h2>
+      <p style="color: var(--muted); font-size: 0.95rem;">由 5 個全等正三角形邊對邊相連組成的幾何圖形（Pentiamonds），共有 12 種不同造型與顏色：</p>
+      <div class="pieces-grid" id="piecesGrid"></div>
+    </section>
+
+    <!-- 4. 三階關卡設計 -->
+    <section class="card">
+      <h2 class="section-title"><span class="icon">🏆</span>關卡題型與難度分級</h2>
+      <div class="level-tabs">
+        <button class="level-btn active" onclick="renderLevel('初級', this)">🌱 初級關卡</button>
+        <button class="level-btn" onclick="renderLevel('高級', this)">🔥 高級關卡</button>
+        <button class="level-btn" onclick="renderLevel('挑戰', this)">⚡ 挑戰關卡</button>
+      </div>
+      <div class="tier-cards" id="tierContainer"></div>
+    </section>
+
+    <!-- 5. 設計歷程與心得 -->
+    <section class="card">
+      <h2 class="section-title"><span class="icon">📝</span>闖關作業歷程與心得</h2>
+      <details open>
+        <summary>點擊展開／收合教學改編理念</summary>
+        <p>
+          說到數學闖關，我立刻聯想到叮噹老師曾介紹的數學教具——<strong>正三角形五連方塊</strong>。於是翻出當時的講義，針對老師原本的教學方式做了一些改編。這款闖關遊戲過去我們也曾讓大學生體驗過，有些題目難度可能會有過高的情況，因此這次我們汲取先前的經驗，<strong>調降整體難度並讓題目更有階段性</strong>，期望能藉此引導小學生接觸不一樣的數學方塊。
+        </p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    為歡「幾何」數學闖關教案展示網站 ｜ 關主：劉恩秀、趙家怡
+  </footer>
+
+  <script>
+    const dialogues = {
+      pre: "「各位客官看好啦，這次我們攤位迎來了一個艱難的謎底，需要你們優秀的視覺記憶。仔細觀察現場留下的線索圖卡，找出正確的正三角形積木拼塊，把謎底揭開吧！」",
+      success: "「完美的推理！多虧聰明的你將這次任務順利破解，可以繼續進行闖關任務啦。」",
+      failure: "「嗯……線索好像遺漏了一角！可以多注意細節與顏色的形狀變化，下次我們一定能揭開謎底！」"
+    };
+
+    function setDialogue(type, btn) {
+      document.querySelectorAll('.btn-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('dialogueBox').textContent = dialogues[type];
+    }
+
+    const levelData = {
+      "初級": [
+        { badge: "低（對應圖卡／選積木）", cls: "tier-low", desc: "抽 1 張圖卡（無顏色區分），從教具中找出對應形狀的積木。" },
+        { badge: "中（對應找出積木／辨識）", cls: "tier-mid", desc: "展示完整（12個組合積木）純白底圖圈出兩個指定圖形，並展示 12 個實體積木組合讓學生找出是哪兩個（純白有格線圖紙）。" },
+        { badge: "高（對應圖形拼組）", cls: "tier-high", desc: "留下十個積木（五組）的無顏色底圖，老師示範兩組後，由學生完成剩下三組。" }
+      ],
+      "高級": [
+        { badge: "低（對應圖卡／選積木）", cls: "tier-low", desc: "給出另一對應積木，以及六個正三角形積木，讓學生拼出目標形狀。" },
+        { badge: "中（對應找出積木／辨識）", cls: "tier-mid", desc: "觀察指定複合輪廓，找出兩個對應積木後拼出完整造型。" },
+        { badge: "高（對應圖形拼組）", cls: "tier-high", desc: "給予有顏色的底圖提示，讓玩家找出剩下 2 個沒出現的積木，並組合出積木圖形拼到最後一個題目裡。" }
+      ],
+      "挑戰": [
+        { badge: "低（對應圖卡／選積木）", cls: "tier-low", desc: "出示無顏色底圖（各自粗框內白色圖紙），讓學生自行挑選並拼出一組圖。" },
+        { badge: "中（對應找出積木／辨識）", cls: "tier-mid", desc: "提供兩個積木組成的無顏色底圖，考驗空間旋轉與翻轉能力，試著拼出圖形。" },
+        { badge: "高（對應圖形拼組）", cls: "tier-high", desc: "學生對決：再給一張 12 組合都能擺下的題目圖紙，讓兩位學生同時挑戰拼組並進行比賽！" }
+      ]
+    };
+
+    function renderLevel(levelName, btn) {
+      if (btn) {
+        document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const container = document.getElementById('tierContainer');
+      container.innerHTML = levelData[levelName].map(item => `
+        <div class="tier-item">
+          <span class="tier-badge ${item.cls}">${item.badge}</span>
+          <p>${item.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    // 繪製 12 種五連方塊示意圖 (SVG 正三角形網格座標)
+    // 每個三角形以 (col, row, up) 表示，up=true 為正立三角形，up=false 為倒立三角形
+    const pieces = [
+      { name: "長條型 (綠)", color: "#16a34a", tris: [[0,0,1],[1,0,0],[1,0,1],[2,0,0],[2,0,1]] },
+      { name: "皇冠型 (黃)", color: "#eab308", tris: [[0,1,0],[1,1,1],[1,1,0],[2,1,1],[1,0,1]] },
+      { name: "船型 (橘)", color: "#f97316", tris: [[0,1,0],[1,1,1],[1,1,0],[2,1,1],[2,0,0]] },
+      { name: "山峰型 (青)", color: "#0891b2", tris: [[0,1,1],[1,1,0],[1,1,1],[2,1,0],[2,1,1]] },
+      { name: "手槍型 (淺綠)", color: "#65a30d", tris: [[0,1,1],[1,1,0],[1,1,1],[2,1,0],[2,0,1]] },
+      { name: "閃電型 (紅)", color: "#dc2626", tris: [[1,0,0],[1,0,1],[1,1,0],[2,1,1],[2,1,0]] },
+      { name: "六邊缺角 (黑)", color: "#334155", tris: [[1,0,1],[1,0,0],[2,0,1],[1,1,0],[2,1,1]] },
+      { name: "雙峰型 (粉)", color: "#ec4899", tris: [[0,1,1],[1,1,0],[1,1,1],[0,0,1],[1,0,1]] },
+      { name: "蝴蝶結 (紫)", color: "#7e22ce", tris: [[0,0,0],[1,0,1],[1,0,0],[1,1,1],[2,1,0]] },
+      { name: "勾型 (深棕)", color: "#57534e", tris: [[1,0,1],[1,1,0],[1,1,1],[2,1,0],[2,1,1]] },
+      { name: "愛心/V型 (藍)", color: "#2563eb", tris: [[0,0,0],[1,0,1],[1,0,0],[2,0,0],[1,1,0]] },
+      { name: "火箭型 (白灰)", color: "#94a3b8", tris: [[1,0,1],[1,1,0],[1,1,1],[0,1,1],[2,1,1]] }
+    ];
+
+    function renderPieces() {
+      const grid = document.getElementById('piecesGrid');
+      const s = 26;
+      const h = s * Math.sqrt(3) / 2;
+
+      grid.innerHTML = pieces.map(p => {
+        const polys = p.tris.map(([c, r, up]) => {
+          const x = c * (s / 2) + 25;
+          const y = r * h + 12;
+          let pts = "";
+          if (up) {
+            pts = `${x + s/2},${y} ${x},${y + h} ${x + s},${y + h}`;
+          } else {
+            pts = `${x},${y} ${x + s},${y} ${x + s/2},${y + h}`;
+          }
+          return `<polygon points="${pts}" fill="${p.color}" stroke="#ffffff" stroke-width="1.5" />`;
+        }).join('');
+        return `
+          <div class="piece-card">
+            <svg viewBox="0 0 120 65">${polys}</svg>
+            <div class="piece-name">${p.name}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    renderLevel('初級');
+    renderPieces();
+  </script>
+</body>
+</html>
